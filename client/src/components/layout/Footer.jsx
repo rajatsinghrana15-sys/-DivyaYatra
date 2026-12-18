@@ -1,4 +1,3 @@
-import BrandMark from "../common/BrandMark";
 import { useApp } from "../../context/AppContext";
 import { Facebook, Instagram, MapPin, Phone } from "lucide-react";
 
@@ -9,7 +8,7 @@ export default function Footer() {
       <div className="footerMain">
         <div className="footBrand">
           <span className="brandMark">
-            <BrandMark size={40} />
+            <img src={settings.logoUrl} alt="Raghuvanshi Yatra Logo" />
           </span>
           <div>
             <b>{settings.businessName}</b>
@@ -30,7 +29,9 @@ export default function Footer() {
         <div className="footCol">
           <b>Say hello</b>
           <a href={`tel:${settings.phone}`}>{settings.phone}</a>
-          {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
+          {settings.email && (
+            <a href={`mailto:${settings.email}`}>{settings.email}</a>
+          )}
           <span>
             <MapPin />
             {settings.origin}

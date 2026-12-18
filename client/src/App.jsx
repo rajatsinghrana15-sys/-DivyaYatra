@@ -133,7 +133,11 @@ function StartupLoader({ businessName }) {
     <div className="startupLoader" role="status" aria-live="polite">
       <div className="startupLoaderCard">
         <div className="startupLoaderLogo">
-          <BrandMark size={132} />
+          <img
+            src="/icon-512.png"
+            alt="Raghuvanshi Yatra"
+            className="startupLoaderBrand"
+          />
           <span className="startupGlow" />
         </div>
         <div className="startupLoaderEyebrow">
