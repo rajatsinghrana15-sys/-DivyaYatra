@@ -1513,8 +1513,8 @@
 .siteTopbar .brandMark {
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(18, 60, 52, 0.08);
-  box-shadow: 0 4px 12px rgba(18, 60, 52, 0.1);
+  /* border: 1px solid rgba(18, 60, 52, 0.08);
+  box-shadow: 0 4px 12px rgba(18, 60, 52, 0.1); */
 }
 .siteTopbar .navlinks {
   min-width: 0;
