@@ -134,7 +134,7 @@ function StartupLoader({ businessName }) {
       <div className="startupLoaderCard">
         <div className="startupLoaderLogo">
           <img
-            src="/icon-512.png"
+            src="/circle-logo.png"
             alt="Raghuvanshi Yatra"
             className="startupLoaderBrand"
           />
