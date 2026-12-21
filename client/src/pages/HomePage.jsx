@@ -18,6 +18,7 @@ import {
 } from "../services/destinations";
 import Footer from "../components/layout/Footer";
 import GalleryAndReviews from "../components/community/GalleryAndReviews";
+import PlanTripRequest from "../components/dashboard/PlanTripRequest";
 
 export default function HomePage() {
   const { settings, trips, user, go, goToSection } = useApp();
@@ -274,9 +275,20 @@ export default function HomePage() {
                           ? "Seats full"
                           : `${seatsLeft} of ${trip.vehicleTotalSeats || trip.maxGroupSize || 20} seats left`}
                       </div>
-                      <b className="upcomingPrice">
-                        {cash(trip.price)} <small>/ person</small>
-                      </b>
+                      {(trip.priceOptions || []).length ? (
+                        <div className="upcomingPriceOptions">
+                          {trip.priceOptions.map((option) => (
+                            <div key={option.label}>
+                              <span>{option.label}</span>
+                              <b>{cash(option.amount)} <small>/ person</small></b>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <b className="upcomingPrice">
+                          {cash(trip.price)} <small>/ person</small>
+                        </b>
+                      )}
                       {!soldOut && (
                         <button
                           className="btn btn-dark btn-sm"
@@ -296,116 +308,8 @@ export default function HomePage() {
             </div>
           )}
         </section>
-        <section
-          className="destinationShowcase"
-          id="journeys"
-          aria-label="Search and book trips"
-        >
-          <div className="homepageTripTools">
-            <label className="homepageTripSearch">
-              <Search />
-              <input
-                type="search"
-                value={catalogue.search}
-                onChange={(event) =>
-                  setCatalogue((current) => ({
-                    ...current,
-                    search: event.target.value,
-                  }))
-                }
-                placeholder="Search trips, destinations or places"
-                aria-label="Search trips and destinations"
-              />
-            </label>
-            <button
-              className="btn btn-dark"
-              onClick={() =>
-                user
-                  ? go("mybookings", { dashboardTab: "requests" })
-                  : go("auth")
-              }
-            >
-              Plan a trip <ArrowRight />
-            </button>
-          </div>
-          <div className="catalogueResultHead">
-            <b>
-              {catalogueTrips.length}{" "}
-              {catalogueTrips.length === 1 ? "trip" : "trips"} found
-            </b>
-            <small>
-              Prices are shown per person. Family, friends and school/college
-              options are managed by the admin.
-            </small>
-          </div>
-          {catalogueTrips.length ? (
-            <div className="destinationGrid">
-              {catalogueTrips.map((trip) => {
-                const dateOptions = (trip.departureDates || [])
-                  .map((date) => new Date(date).toISOString().slice(0, 10))
-                  .filter((date) => date >= todayKey);
-                const pickedDate =
-                  catalogue.date && dateOptions.includes(catalogue.date)
-                    ? catalogue.date
-                    : dateOptions[0] || "";
-                return (
-                  <article className="destinationCard" key={trip._id}>
-                    <button
-                      className="destinationPhoto"
-                      onClick={() => go("trip", trip)}
-                    >
-                      <img
-                        src={trip.images?.[0] || fallback}
-                        alt={trip.destination}
-                      />
-                    </button>
-                    <div className="destinationInfo">
-                      <small>
-                        {
-                          {
-                            family: "Family",
-                            friends: "Friends",
-                            school_college: "School / college",
-                          }[audienceOf(trip)]
-                        }{" "}
-                        trip · {tripTypeLabel(trip.tripType)}
-                      </small>
-                      <h3>
-                        {trip.destination}
-                        {trip.state ? `, ${trip.state}` : ""}
-                      </h3>
-                      <h4>{trip.title}</h4>
-                      <div className="destinationFacts">
-                        <span>
-                          {trip.durationDays} days · {trip.durationNights}{" "}
-                          nights
-                        </span>
-                        <b>{cash(trip.price)} / person</b>
-                      </div>
-                      <small className="destinationDeparture">
-                        {pickedDate
-                          ? `Next departure · ${dateFmt(pickedDate)}`
-                          : "Departure date to be announced"}
-                      </small>
-                      <div className="destinationCardActions">
-                        <button
-                          className="btn btn-dark btn-sm"
-                          onClick={() => go("trip", trip)}
-                        >
-                          View details <ArrowRight />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="upcomingEmpty">
-              No trips match these choices. Try a different date or clear one of
-              the filters.
-            </div>
-          )}
+        <section className="destinationShowcase" id="journeys" aria-label="Plan a personal trip">
+          <PlanTripRequest />
         </section>
         <section className="trustStrip">
           {[

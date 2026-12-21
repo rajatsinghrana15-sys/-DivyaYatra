@@ -4,6 +4,30 @@ import HomePage from "./HomePage";
 import Footer from "../components/layout/Footer";
 import { tripTypeLabel, pickupLabel, pickupMapUrl } from "../services/trips";
 
+function TripCopy({ text }) {
+  const normalized = String(text || "")
+    .replace(/www\s*\.\s*raghuwanshiyatra\s*\.\s*in/gi, "www.raghuwanshiyatra.in")
+    .replace(/www\s+raghuwanshiyatra\s+in/gi, "www.raghuwanshiyatra.in");
+  const entries = normalized
+    .replace(/\\r/g, "")
+    .replace(/\\n/g, "\n")
+    .split(/\n+/)
+    .flatMap((line) => line.split(/\s+[-•]\s+/))
+    .flatMap((line) => line.match(/[^.!?।]+[.!?।]?/g) || [])
+    .map((line) => line.replace(/^\s*#+\s*/, "").trim())
+    .filter(Boolean);
+  return <div className="tripCopy">{entries.map((entry, index) => {
+    const bullet = /^[-•]\s*/.test(entry);
+    const clean = entry.replace(/^[-•]\s*/, "");
+    const heading = /^[^.!?]{3,70}:$/.test(clean);
+    return heading
+      ? <h3 key={index}>{clean.slice(0, -1)}</h3>
+      : bullet
+        ? <div className="tripCopyBullet" key={index}>{clean}</div>
+        : <p key={index}>{clean}</p>;
+  })}</div>;
+}
+
 export default function TripDetailsPage() {
   const { settings, chosen, go, startBooking, paymentConfig } = useApp();
   const View = () => {
@@ -79,10 +103,10 @@ export default function TripDetailsPage() {
               </div>
               <div className="vehicleInfoPanel"><div className="kicker">YOUR RIDE <i /></div><h2>{({ bus: "Bus", car: "Car", traveller_van: "Traveller van", tempo_traveller: "Tempo traveller", train: "Train", other: "Vehicle" })[t.vehicleType] || "Vehicle details"}{t.vehicleName ? ` · ${t.vehicleName}` : ""}</h2><p>{t.vehicleTotalSeats || t.maxGroupSize || 20} total seats · {Math.max(0, t.seatsAvailable || 0)} available · {Math.max(0, (t.vehicleTotalSeats || t.maxGroupSize || 20) - (t.seatsAvailable || 0))} booked</p>{t.vehicleDetails && <div className="vehicleExtraDetails">{t.vehicleDetails}</div>}</div>
               <div className="pickupPlanCard"><div className="kicker">PICKUP PLAN <i /></div><h2>{pickupLabel(t.pickupType)}</h2>{t.pickupType === "city_points" ? <><p>For this pilgrimage, pickup is available at these points in {t.pickupCity || t.origin || settings.origin}:</p><ul className="pickupMapList">{(t.pickupPoints || []).map((point) => <li key={point}><span>{point}</span><a href={pickupMapUrl(t, point)} target="_blank" rel="noreferrer">Open in Google Maps <MapPin /></a></li>)}</ul></> : t.pickupType === "door_to_door" ? <><p>{t.tripType === "family_vacation" ? "Door-to-door pickup is available for this family holiday package." : "Door-to-door pickup is available for this package."}</p>{t.pickupDetails && <div className="vehicleExtraDetails">{t.pickupDetails}</div>}<small>Enter your complete pickup address while booking.</small></> : <p>Contact the trip team to confirm the pickup arrangement.</p>}</div>
-              <h2>Your journey, at a glance</h2>
-              <p>{t.description || t.summary}</p>
-              <h2>What makes it special</h2>
-              <p>{t.summary}</p>
+              <h2>Trip overview</h2>
+              <TripCopy text={t.description || t.summary} />
+              <h2>Why you’ll love this journey</h2>
+              <TripCopy text={t.summary} />
               <h2>The itinerary</h2>
               <div className="itinerary">
                 {days.map((d) => (
@@ -134,6 +158,7 @@ export default function TripDetailsPage() {
               {t.compareAtPrice > t.price && (
                 <del>{cash(t.compareAtPrice)}</del>
               )}
+              {(t.priceOptions || []).length > 0 && <div className="tripPriceOptions">{t.priceOptions.map((option) => <div key={option.label}><span>{option.label}</span><b>{cash(option.amount)} <small>/ person</small></b></div>)}</div>}
               <hr />
               <span>
                 <CalendarDays />

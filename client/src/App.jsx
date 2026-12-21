@@ -724,6 +724,7 @@ export default function App() {
         body: {
           tripId: bookingTrip._id,
           travelers: Number(f.travelers),
+          priceOption: f.priceOption || undefined,
           travelDate: f.travelDate,
           contactName: f.contactName,
           contactPhone: f.contactPhone,
@@ -793,6 +794,11 @@ export default function App() {
           .split("\n")
           .map((x) => x.trim())
           .filter(Boolean);
+    const priceOptions = [f.get("priceOption1"), f.get("priceOption2")].map((line) => String(line || "").trim()).filter(Boolean).map((line) => {
+      const [label, amount] = line.split("|").map((part) => part.trim());
+      return { label, amount: Number(amount) };
+    }).filter((option) => option.label && Number.isFinite(option.amount) && option.amount >= 0);
+    const basePrice = priceOptions.length ? Math.min(...priceOptions.map((option) => option.amount)) : Number(f.get("price")) || 0;
     const body = {
       title: f.get("title"),
       category: f.get("category"),
@@ -801,7 +807,8 @@ export default function App() {
       origin: f.get("origin"),
       durationDays: +f.get("days"),
       durationNights: +f.get("nights"),
-      price: +f.get("price"),
+      price: Number.isFinite(basePrice) ? basePrice : 0,
+      priceOptions,
       compareAtPrice: +f.get("oldPrice") || 0,
       summary: f.get("summary"),
       description: f.get("description"),
@@ -824,10 +831,11 @@ export default function App() {
       tripAudience: f.get("tripAudience") || "friends",
       pickupType: f.get("pickupType") || "none",
       pickupCity: f.get("pickupCity") || "",
-      pickupPoints: lines("pickupPoints"),
-      pickupMapUrls: String(f.get("pickupMapUrls") || "")
-        .split("\n")
-        .map((x) => x.trim()),
+      pickupPoints: [f.get("pickupPoint1"), f.get("pickupPoint2")]
+        .map((value) => String(value || "").trim())
+        .filter(Boolean),
+      pickupMapUrls: [f.get("pickupMapUrl1"), f.get("pickupMapUrl2")]
+        .map((value) => String(value || "").trim()),
       pickupDetails: f.get("pickupDetails") || "",
       cancellationFeePercent: Math.max(
         0,

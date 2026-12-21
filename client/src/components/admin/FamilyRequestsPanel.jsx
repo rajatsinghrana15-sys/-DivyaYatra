@@ -171,6 +171,15 @@ function Row({ r, reload }) {
                   onClick: () =>
                     navigator.clipboard?.writeText(r.pickupAddress),
                 },
+                {
+                  label: "Delete request",
+                  danger: true,
+                  onClick: async () => {
+                    if (!confirm("Delete this family request permanently?")) return;
+                    try { await api(`/admin/family-bookings/${r._id}`, { method: "DELETE" }); notice("Family request deleted."); reload(); }
+                    catch (error) { notice(error.message); }
+                  },
+                },
               ]}
             />
           );

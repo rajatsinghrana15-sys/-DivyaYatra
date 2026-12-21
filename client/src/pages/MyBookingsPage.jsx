@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
-import ShareJourney from "../components/dashboard/ShareJourney";
 import MyFamilyRequests from "../components/family/MyFamilyRequests";
 import FamilyPackagesGrid from "../components/family/FamilyPackagesGrid";
-import MyMemories from "../components/dashboard/MyMemories";
 import MyTripRequests from "../components/dashboard/MyTripRequests";
 import PlanTripRequest from "../components/dashboard/PlanTripRequest";
-import { ArrowRight, CalendarDays, MapPin, TicketCheck, Camera, Users, Wallet, Plane, CheckCircle2, Inbox } from "lucide-react";import { cash, dateFmt, fallback } from "../services/format";
+import { ArrowRight, CalendarDays, MapPin, TicketCheck, Users, Wallet, Plane, CheckCircle2, Inbox } from "lucide-react";import { cash, dateFmt, fallback } from "../services/format";
 import { pickupMapUrl } from "../services/trips";
 
 export default function MyBookingsPage() {
@@ -21,15 +19,15 @@ export default function MyBookingsPage() {
         <div>
           <div className="kicker">YOUR TRAVEL DASHBOARD</div>
           <h1>Namaste, <em>{(user?.name || "traveller").split(" ")[0]}.</em></h1>
-          <p>Your trips, payments and travel memories in one place.</p>
+          <p>Your trips, payments and requests in one place.</p>
         </div>
         <button className="btn btn-dark" onClick={() => go("home")}>
           Find another trip <ArrowRight />
         </button>
       </div>
       <div className="dashStats">{stats.map(([Icon, label, value]) => <div key={label}><Icon /><span>{label}</span><b>{value}</b></div>)}</div>
-      <div className="dashTabs" role="tablist"><button role="tab" aria-selected={tab === "bookings"} className={tab === "bookings" ? "on" : ""} onClick={() => setTab("bookings")}><TicketCheck /> My bookings</button><button role="tab" aria-selected={tab === "requests"} className={tab === "requests" ? "on" : ""} onClick={() => setTab("requests")}><Inbox /> Trip requests</button><button role="tab" aria-selected={tab === "family"} className={tab === "family" ? "on" : ""} onClick={() => setTab("family")}><Users /> Family trips</button><button role="tab" aria-selected={tab === "memories"} className={tab === "memories" ? "on" : ""} onClick={() => setTab("memories")}><Camera /> Share memories</button></div>
-      {tab === "requests" ? <><PlanTripRequest /><MyTripRequests /></> : tab === "family" ? <><MyFamilyRequests /><FamilyPackagesGrid /></> : tab === "memories" ? <><ShareJourney /><MyMemories /></> : bookings.length ? (
+      <div className="dashTabs" role="tablist"><button role="tab" aria-selected={tab === "bookings"} className={tab === "bookings" ? "on" : ""} onClick={() => setTab("bookings")}><TicketCheck /> My bookings</button><button role="tab" aria-selected={tab === "requests"} className={tab === "requests" ? "on" : ""} onClick={() => setTab("requests")}><Inbox /> Trip requests</button><button role="tab" aria-selected={tab === "family"} className={tab === "family" ? "on" : ""} onClick={() => setTab("family")}><Users /> Family trips</button></div>
+      {tab === "requests" ? <><PlanTripRequest /><MyTripRequests /></> : tab === "family" ? <><MyFamilyRequests /><FamilyPackagesGrid /></> : bookings.length ? (
         <div className="bookingList">
           {bookings.map((b) => (
             <article className="myBooking" key={b._id}>

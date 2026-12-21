@@ -98,6 +98,7 @@ const tripSchema = new mongoose.Schema(
     durationDays: { type: Number, min: 1, required: true },
     durationNights: { type: Number, min: 0, required: true },
     price: { type: Number, min: 0, required: true },
+    priceOptions: [{ label: { type: String, trim: true, maxlength: 80 }, amount: { type: Number, min: 0 } }],
     compareAtPrice: { type: Number, default: 0 },
     images: [String],
     summary: { type: String, required: true },
@@ -168,6 +169,7 @@ const bookingSchema = new mongoose.Schema(
     contactPhone: { type: String, required: true },
     notes: String,
     totalAmount: Number,
+    priceOption: { label: String, amount: Number },
     paymentStatus: {
       type: String,
       enum: [
@@ -235,14 +237,6 @@ const settingsSchema = new mongoose.Schema(
     },
     logoUrl: String,
     heroImageUrl: String,
-    galleryPaymentQR: String,
-    galleryUPIId: String,
-    galleryPhotoFee: { type: Number, default: 0, min: 0 },
-    galleryVideoFee: { type: Number, default: 0, min: 0 },
-    galleryPhotoLimit: { type: Number, default: 12, min: 1, max: 30 },
-    galleryVideoLimit: { type: Number, default: 6, min: 1, max: 8 },
-    galleryVisibilityDays: { type: Number, default: 30, min: 1, max: 365 },
-    galleryEnabled: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
@@ -254,15 +248,12 @@ const galleryItemSchema = new mongoose.Schema(
     title: { type: String, trim: true, maxlength: 100, default: "" },
     destination: { type: String, trim: true, maxlength: 100, default: "" },
     mediaData: { type: String, required: true, maxlength: 12000000 },
-    paymentReference: { type: String, trim: true, default: "" },
-    paymentAmount: { type: Number, default: 0 },
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],
       default: "pending",
     },
     publishedAt: Date,
-    expiresAt: Date,
   },
   { timestamps: true },
 );
@@ -1154,90 +1145,9 @@ app.get("/api/gallery/:id", async (req, res) => {
     sendError(res, e);
   }
 });
-app.post("/api/gallery", auth, async (req, res) => {
-  try {
-    const mediaType = req.body.mediaType,
-      settings = await Settings.findOne({ key: "brand" });
-    if (!settings?.galleryEnabled || !settings.galleryPaymentQR)
-      throw fail(
-        "Memory submissions are not open yet. Contact the trip team.",
-        409,
-      );
-    if (!["photo", "video"].includes(mediaType))
-      throw fail("Choose a photo or video.");
-    if (
-      (await GalleryItem.countDocuments({
-        user: req.user._id,
-        status: "pending",
-      })) >= 3
-    )
-      throw fail(
-        "You already have three memories waiting for approval. Please wait for the admin to review them.",
-        429,
-      );
-    const data = String(req.body.mediaData || "");
-    const pattern =
-      mediaType === "photo"
-        ? /^data:image\/(jpeg|png|webp);base64,/
-        : /^data:video\/(mp4|webm);base64,/;
-    const inline = pattern.test(data) && data.length <= 8000000;
-    let isHttps = false;
-    if (!inline && data.length <= 3000) {
-      try {
-        const parsed = new URL(data);
-        isHttps =
-          parsed.protocol === "https:" && !parsed.username && !parsed.password;
-      } catch {}
-    }
-    if (!inline && !isHttps)
-      throw fail(
-        "Choose a supported local photo or MP4/WebM video under 5.5 MB, or a secure HTTPS media URL.",
-      );
-    const fee = Number(
-      mediaType === "photo"
-        ? settings.galleryPhotoFee
-        : settings.galleryVideoFee,
-    );
-    if (!Number.isFinite(fee) || fee <= 0)
-      throw fail("The admin has not configured this submission fee.", 409);
-    const ref = String(req.body.paymentReference || "").trim();
-    if (ref.length < 8 || ref.length > 50)
-      throw fail(
-        "Enter the UPI transaction reference after paying with the QR code.",
-      );
-    if (await GalleryItem.exists({ paymentReference: ref }))
-      throw fail(
-        "That UPI transaction reference has already been submitted.",
-        409,
-      );
-    const trip = req.body.tripId
-      ? await Trip.findOne({ _id: req.body.tripId, active: true })
-      : null;
-    if (req.body.tripId && !trip) throw fail("Choose a valid trip.");
-    const item = await GalleryItem.create({
-      user: req.user._id,
-      trip: trip?._id,
-      mediaType,
-      title: String(req.body.title || "")
-        .trim()
-        .slice(0, 100),
-      destination: String(req.body.destination || trip?.destination || "")
-        .trim()
-        .slice(0, 100),
-      mediaData: data,
-      paymentReference: ref,
-      paymentAmount: fee,
-      status: "pending",
-    });
-    res.status(201).json({
-      message:
-        "Submission received. It will appear in the gallery after the admin verifies the UPI payment and approves it.",
-      item: { _id: item._id, status: item.status },
-    });
-  } catch (e) {
-    sendError(res, e);
-  }
-});
+app.post("/api/gallery", auth, (_req, res) =>
+  res.status(403).json({ message: "Gallery uploads are available to administrators only." }),
+);
 app.get("/api/reviews", async (_, res) => {
   try {
     res.json(
@@ -1919,7 +1829,7 @@ app.get("/api/bookings/mine", auth, async (req, res) => {
 app.post("/api/bookings", auth, async (req, res) => {
   const session = await mongoose.startSession();
   try {
-    const { tripId, travelers, travelDate, contactName, contactPhone, notes } =
+      const { tripId, travelers, travelDate, contactName, contactPhone, notes } =
         req.body,
       n = Number(travelers),
       chosen = Array.isArray(req.body.seatNumbers) ? req.body.seatNumbers : [],
@@ -1957,6 +1867,9 @@ app.post("/api/bookings", auth, async (req, res) => {
       );
       if (!t)
         throw Object.assign(new Error("Trip is unavailable."), { status: 404 });
+      const selectedPrice = (t.priceOptions || []).find((option) => option.label === req.body.priceOption);
+      if ((t.priceOptions || []).length && !selectedPrice)
+        throw Object.assign(new Error("Choose a valid price option."), { status: 400 });
       const pickupLocation = String(req.body.pickupLocation || "").trim(),
         pickupAddress = String(req.body.pickupAddress || "").trim();
       if (
@@ -2048,7 +1961,8 @@ app.post("/api/bookings", auth, async (req, res) => {
             contactName,
             contactPhone,
             notes,
-            totalAmount: t.price * n,
+            priceOption: selectedPrice || { label: "Standard", amount: t.price },
+            totalAmount: (selectedPrice?.amount ?? t.price) * n,
             status: paymentEnabled() ? "pending_payment" : "pending",
             paymentStatus: paymentEnabled() ? "pending" : "unpaid",
           },
@@ -2183,6 +2097,22 @@ app.patch(
     }
   },
 );
+app.delete("/api/admin/bookings/:id", auth, admin, async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id);
+    if (!booking) throw fail("Booking not found.", 404);
+    if (["pending_payment", "pending", "confirmed"].includes(booking.status)) {
+      await Trip.updateOne(
+        { _id: booking.trip },
+        { $inc: { seatsAvailable: booking.travelers } },
+      );
+    }
+    await booking.deleteOne();
+    res.json({ ok: true });
+  } catch (e) {
+    sendError(res, e);
+  }
+});
 app.post("/api/admin/bookings/:id/refund", auth, admin, async (req, res) => {
   let booking;
   try {
@@ -2890,6 +2820,15 @@ app.patch(
     }
   },
 );
+app.delete("/api/admin/family-bookings/:id", auth, perm("family"), async (req, res) => {
+  try {
+    const booking = await FamilyBooking.findByIdAndDelete(req.params.id);
+    if (!booking) throw fail("Family request not found.", 404);
+    res.json({ ok: true });
+  } catch (e) {
+    sendError(res, e);
+  }
+});
 async function seedVehicles() {
   if (await Vehicle.countDocuments()) return;
   await Vehicle.insertMany([

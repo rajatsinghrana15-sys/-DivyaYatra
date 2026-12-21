@@ -98,16 +98,10 @@ export default function TripFormModal() {
                   />
                 </div>
               </label>
-              <label>
-                Price per person
-                <input
-                  name="price"
-                  type="number"
-                  min="0"
-                  required
-                  defaultValue={t.price}
-                />
-              </label>
+              {[0, 1].map((index) => <label key={`price-${index}`}>
+                Price per person {index === 1 && <small>(optional)</small>}
+                <input name={`priceOption${index + 1}`} type="text" defaultValue={t.priceOptions?.[index] ? `${t.priceOptions[index].label} | ${t.priceOptions[index].amount}` : index === 0 && !t.priceOptions?.length && t.price ? `Standard | ${t.price}` : ""} placeholder={index === 0 ? "Upper Sleeper | 15500" : "Lower Sleeper | 18000"} required={index === 0} />
+              </label>)}
               <label>
                 Previous price
                 <input
@@ -136,14 +130,13 @@ export default function TripFormModal() {
               </label>
               {pickupType === "city_points" && <>
                 <label>City for pickup points<input name="pickupCity" required defaultValue={t.pickupCity || t.origin || settings.origin || ""} placeholder="Ambala" /></label>
-                <label className="pickupAdminField">Pickup points · one per line, maximum 2
-                  <textarea name="pickupPoints" rows="2" required defaultValue={(t.pickupPoints || []).join("\n")} placeholder="Ambala Cantt Railway Station\nAmbala City Bus Stand" />
-                  <small>For pilgrimage trips, travellers select one of these pickup points while booking.</small>
-                </label>
-                <label className="span2 pickupAdminField">Google Maps links · same order as pickup points, one per line
-                  <textarea name="pickupMapUrls" rows="2" defaultValue={(t.pickupMapUrls || []).join("\n")} placeholder="https://maps.app.goo.gl/..." />
-                  <small>If left blank, the website creates a Google Maps search from the pickup point and city.</small>
-                </label>
+                {[0, 1].map((index) => <label className="pickupAdminField" key={`pickup-${index}`}><span className="pickupFieldLabel">Pickup point {index + 1}{index === 1 && <small>Optional</small>}</span>
+                  <input name={`pickupPoint${index + 1}`} required={index === 0} defaultValue={(t.pickupPoints || [])[index] || ""} placeholder={index === 0 ? "Ambala Cantt Railway Station" : "Ambala City Bus Stand"} />
+                </label>)}
+                {[0, 1].map((index) => <label className="pickupAdminField" key={`map-${index}`}><span className="pickupFieldLabel">Google Maps link for pickup point {index + 1}{index === 1 && <small>Optional</small>}</span>
+                  <input type="url" name={`pickupMapUrl${index + 1}`} defaultValue={(t.pickupMapUrls || [])[index] || ""} placeholder="https://maps.app.goo.gl/..." />
+                  <small>Leave blank to use a map search for this pickup point only.</small>
+                </label>)}
               </>}
               {pickupType === "door_to_door" && <label className="span2 pickupAdminField">Door-to-door pickup details
                 <textarea name="pickupDetails" rows="2" defaultValue={t.pickupDetails || ""} placeholder="Service area, holiday dates, pickup time and any coverage limits" />

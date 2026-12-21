@@ -15,6 +15,7 @@ export default function BookingModal() {
   const fallbackDate = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
   const firstDate = dates.length ? new Date(dates[0]).toISOString().slice(0, 10) : fallbackDate;
   const [travelDate, setTravelDate] = useState(bookingDate && dates.some((date) => new Date(date).toISOString().slice(0, 10) === bookingDate) ? bookingDate : firstDate);
+  const [priceOption, setPriceOption] = useState(bookingTrip?.priceOptions?.[0]?.label || "");
   const [travelerCounts, setTravelerCounts] = useState({ men: 0, women: 0, children: 0 });
   const travellers = travelerCounts.men + travelerCounts.women + travelerCounts.children;
   const [selectedSeats, setSelectedSeats] = useState([]);
@@ -35,6 +36,7 @@ export default function BookingModal() {
     setTravelDate(bookingDate && dates.some((date) => new Date(date).toISOString().slice(0, 10) === bookingDate) ? bookingDate : firstDate);
     setSelectedSeats([]);
     setSelectedPickup("");
+    setPriceOption(bookingTrip?.priceOptions?.[0]?.label || "");
     setTravelerCounts({ men: 0, women: 0, children: 0 });
   }, [firstDate, bookingTrip?._id, bookingDate]);
 
@@ -86,8 +88,9 @@ export default function BookingModal() {
         <button className="modalClose" onClick={() => setBookingTrip(null)} aria-label="Close booking"><X /></button>
         <div className="kicker">ONE STEP CLOSER</div>
         <h2>Choose your <em>seats.</em></h2>
-        <p>{bookingTrip.title} · {cash(bookingTrip.price)} per traveller</p>
+        <p>{bookingTrip.title} · {cash(bookingTrip.priceOptions?.find((option) => option.label === priceOption)?.amount ?? bookingTrip.price)} per traveller</p>
         <form onSubmit={book}>
+          {(bookingTrip.priceOptions || []).length > 0 && <label>Price option<select name="priceOption" required value={priceOption} onChange={(event) => setPriceOption(event.target.value)}>{bookingTrip.priceOptions.map((option) => <option key={option.label} value={option.label}>{option.label} · {cash(option.amount)} per person</option>)}</select></label>}
           <div className="formGrid">
             <label>Departure date
               <select name="travelDate" required value={travelDate} onChange={(event) => setTravelDate(event.target.value)}>

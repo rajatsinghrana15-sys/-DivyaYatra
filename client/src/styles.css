@@ -2540,6 +2540,454 @@ td button:last-child {
   color: var(--muted);
   font-size: 12px;
 }
+.tripCopy {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 24px;
+  color: var(--muted);
+  line-height: 1.75;
+  white-space: pre-line;
+}
+.tripCopy p {
+  margin: 0;
+}
+.tripCopy h3 {
+  margin: 8px 0 -4px;
+  color: var(--ink, #1c2b23);
+  font-size: 15px;
+  font-weight: 750;
+}
+.tripCopyBullet {
+  position: relative;
+  margin-left: 4px;
+  padding: 2px 0 2px 18px;
+}
+.tripCopyBullet::before {
+  position: absolute;
+  left: 2px;
+  content: "•";
+  color: #6e886e;
+}
+.manifestGrid {
+  align-items: stretch;
+  gap: 18px;
+}
+.manifestCard {
+  min-height: 250px;
+  grid-template-columns: minmax(120px, .72fr) minmax(0, 1.28fr);
+  align-items: stretch;
+  border-color: #e1e8df;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(28, 49, 35, .06);
+}
+.manifestPhoto {
+  min-height: 100%;
+}
+.manifestContent {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  padding: 16px;
+}
+.manifestDate {
+  min-height: 22px;
+  flex-wrap: wrap;
+  gap: 7px;
+  line-height: 1.4;
+}
+.manifestContent h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.manifestContent > p {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.manifestStats {
+  margin: 2px 0;
+  gap: 8px;
+}
+.manifestStats span {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.35;
+}
+.manifestActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 5px;
+}
+.manifestActions .btn,
+.manifestActions button {
+  min-height: 36px;
+  margin: 0;
+}
+.manifestAddDate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e2e9df;
+  border-radius: 12px;
+  background: #f8faf7;
+}
+.manifestAddDate label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.manifestAddDate input {
+  width: 100%;
+  min-height: 40px;
+}
+@media (max-width: 680px) {
+  .manifestGrid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .manifestCard {
+    grid-template-columns: 104px minmax(0, 1fr);
+    min-height: 0;
+  }
+  .manifestPhoto {
+    min-height: 100%;
+  }
+  .manifestContent {
+    padding: 13px;
+    gap: 8px;
+  }
+  .manifestContent h3 {
+    font-size: 15px;
+  }
+  .manifestStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manifestAddDate {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 380px) {
+  .manifestCard {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+  .manifestStats span {
+    padding: 6px;
+    font-size: 10px;
+  }
+  .manifestActions > * {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+.manifestActions .btn,
+.manifestActions button {
+  min-height: 30px;
+  padding: 5px 9px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.manifestAddDate label {
+  grid-template-columns: minmax(105px, .7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 8px;
+}
+.manifestAddDate label input {
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  .manifestAddDate label {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+.modalWide {
+  width: min(100%, 920px);
+  max-height: min(92vh, 940px);
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 20px;
+  box-shadow: 0 28px 90px rgba(8, 26, 18, .28);
+}
+.modalWide > .kicker {
+  margin-bottom: 8px;
+  color: #637c61;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.modalWide > h2 {
+  margin: 0 42px 22px 0;
+  color: #1c2b23;
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.15;
+}
+.modalWide form {
+  display: grid;
+  gap: 18px;
+}
+.modalWide .formGrid {
+  gap: 16px;
+}
+.modalWide .formGrid > label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #324338;
+  font-size: 12px;
+  font-weight: 700;
+}
+.modalWide input,
+.modalWide select,
+.modalWide textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #dce4da;
+  border-radius: 10px;
+  background: #fbfcfa;
+  color: #1c2b23;
+  font-size: 14px;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.modalWide textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.modalWide input:focus,
+.modalWide select:focus,
+.modalWide textarea:focus {
+  border-color: #668468;
+  outline: 0;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(102,132,104,.14);
+}
+.modalWide .pickupAdminField {
+  padding: 14px;
+  border: 1px solid #e4e9e1;
+  border-radius: 12px;
+  background: #f7f9f5;
+}
+.modalWide .pickupAdminField small {
+  margin-top: 2px;
+  color: #738174;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.modalWide .pickupFieldLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modalWide .pickupFieldLabel small {
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e8eee5;
+  color: #61745f;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.modalWide .checkRow {
+  gap: 10px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.modalWide .checkRow label {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid #e2e8df;
+  border-radius: 9px;
+  background: #f8faf7;
+  color: #46564a;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.modalWide .checkRow input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.modalWide .modalClose {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e5ebe2;
+  transition: background .18s ease, transform .18s ease;
+}
+.modalWide .modalClose:hover {
+  transform: rotate(90deg);
+  background: #e9efe6;
+}
+@media (max-width: 640px) {
+  .modalShade {
+    align-items: end;
+    padding: 8px;
+  }
+  .modalWide {
+    width: 100%;
+    max-height: 94dvh;
+    padding: 22px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 12px 12px;
+  }
+  .modalWide .formGrid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .modalWide .span2 {
+    grid-column: auto;
+  }
+}
+
+/* Upcoming departure cards: calmer spacing and clearer information hierarchy. */
+.upcomingGrid {
+  gap: 20px;
+}
+.upcomingCard {
+  grid-template-columns: minmax(150px, 0.78fr) minmax(0, 1.22fr);
+  border-color: #e3e8e1;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(28, 49, 35, 0.07);
+}
+.upcomingPhoto {
+  min-height: 220px;
+}
+.upcomingPhoto > span {
+  left: 14px;
+  top: 14px;
+  padding: 7px 10px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.upcomingInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 20px;
+}
+.upcomingMeta {
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+}
+.upcomingTitle {
+  margin: 0;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.28;
+}
+.upcomingInfo > p {
+  margin: 0;
+  white-space: normal;
+  line-height: 1.5;
+}
+.upcomingSeats {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: #f3f6f1;
+  font-size: 12px;
+}
+.upcomingPrice {
+  margin-top: auto;
+  color: #20382b;
+  font-size: 19px;
+}
+.upcomingPrice small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.upcomingPriceOptions {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.upcomingPriceOptions > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #f4f7f1;
+  color: #405244;
+  font-size: 12px;
+}
+.upcomingPriceOptions b {
+  color: #20382b;
+  white-space: nowrap;
+}
+.upcomingPriceOptions small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+.upcomingInfo .btn {
+  margin: 0;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .upcomingGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .upcomingGrid {
+    gap: 14px;
+  }
+  .upcomingCard {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 14px;
+  }
+  .upcomingPhoto {
+    width: 100%;
+    min-height: 0;
+    height: clamp(150px, 46vw, 210px);
+  }
+  .upcomingInfo {
+    gap: 8px;
+    min-width: 0;
+    padding: 15px;
+  }
+  .upcomingTitle {
+    font-size: 16px;
+    text-align: left;
+  }
+  .upcomingMeta {
+    font-size: 11px;
+  }
+  .upcomingPrice {
+    font-size: 16px;
+  }
+  .upcomingPriceOptions > div {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .upcomingPriceOptions b {
+    font-size: 14px;
+  }
+  .upcomingInfo .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
 .tripBadges {
   display: flex;
   flex-wrap: wrap;

@@ -39,7 +39,6 @@ import BrandSettingsModal from "../components/admin/BrandSettingsModal";
 import { api, local } from "../services/api";
 
 const sections = [
-  ["trips", "Trips"],
   ["upcoming", "Upcoming departures"],
   ["categories", "Categories"],
   ["bookings", "Bookings"],
@@ -66,7 +65,6 @@ const navGroups = [
   [
     "Catalogue",
     [
-      ["trips", "Trips", Compass],
       ["categories", "Categories", Tag],
       ["vehicles", "Vehicles", Bus],
     ],
@@ -1011,6 +1009,16 @@ export default function AdminDashboardPage() {
                                     hidden: booking.status === "completed",
                                     onClick: () =>
                                       status(booking._id, "completed"),
+                                  },
+                                  {
+                                    label: "Delete booking",
+                                    icon: Trash2,
+                                    danger: true,
+                                    onClick: () =>
+                                      remove(
+                                        `/admin/bookings/${booking._id}`,
+                                        "Delete this booking permanently?",
+                                      ),
                                   },
                                 ]}
                               />
