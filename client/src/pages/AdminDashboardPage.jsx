@@ -837,6 +837,7 @@ export default function AdminDashboardPage() {
                   <Search />
                   <input
                     type="search"
+                    aria-label="Search bookings by traveller, contact or trip"
                     value={bookingQuery}
                     onChange={(e) => setBookingQuery(e.target.value)}
                     placeholder="Search name, phone, email or trip"
