@@ -261,20 +261,25 @@ export default function HomePage() {
                       >
                         {trip.title}
                       </button>
-                      <p>
+                      <p className="upcomingSummary">
                         <MapPin />
-                        {trip.destination} ·{" "}
+                        <span>{trip.destination} ·{" "}
                         {vehicleNames[trip.vehicleType] ||
-                          "Transport details soon"}
-                        {trip.vehicleName ? ` · ${trip.vehicleName}` : ""}
+                          "Transport details soon"}</span>
                       </p>
-                      <div
+                      {!(trip.cabinAvailability?.bookingEnabled && (trip.cabinAvailability?.lowerTotal > 0 || trip.cabinAvailability?.upperTotal > 0)) && <div
                         className={`upcomingSeats ${soldOut ? "soldOut" : ""}`}
                       >
                         {soldOut
                           ? "Seats full"
-                          : `${seatsLeft} of ${trip.vehicleTotalSeats || trip.maxGroupSize || 20} seats left`}
-                      </div>
+                          : `${seatsLeft} / ${trip.vehicleTotalSeats || trip.maxGroupSize || 20} seats available`}
+                      </div>}
+                      {trip.cabinAvailability?.bookingEnabled && (trip.cabinAvailability?.lowerTotal > 0 || trip.cabinAvailability?.upperTotal > 0) && (
+                        <div className="upcomingCabinAvailability">
+                          {trip.cabinAvailability.lowerTotal > 0 && <span>Lower cabins: {trip.cabinAvailability.lowerTotal} total · {trip.cabinAvailability.lowerAvailable ?? Math.max(0, trip.cabinAvailability.lowerTotal - trip.cabinAvailability.lowerBooked)} left · {trip.cabinAvailability.lowerSeatsAvailable ?? Math.max(0, trip.cabinAvailability.lowerTotal - trip.cabinAvailability.lowerBooked) * 2} people</span>}
+                          {trip.cabinAvailability.upperTotal > 0 && <span>Upper cabins: {trip.cabinAvailability.upperTotal} total · {trip.cabinAvailability.upperAvailable ?? Math.max(0, trip.cabinAvailability.upperTotal - trip.cabinAvailability.upperBooked)} left · {trip.cabinAvailability.upperSeatsAvailable ?? Math.max(0, trip.cabinAvailability.upperTotal - trip.cabinAvailability.upperBooked) * 2} people</span>}
+                        </div>
+                      )}
                       {(trip.priceOptions || []).length ? (
                         <div className="upcomingPriceOptions">
                           {trip.priceOptions.map((option) => (

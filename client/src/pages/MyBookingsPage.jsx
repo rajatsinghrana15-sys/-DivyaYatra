@@ -45,6 +45,7 @@ export default function MyBookingsPage() {
                 <div className="myBookingExtras">
                   {b.travelerCounts && <span className="myBookingExtra"><b>Group:</b> {b.travelerCounts.men || 0} men · {b.travelerCounts.women || 0} women · {b.travelerCounts.children || 0} children</span>}
                   {b.seatNumbers?.length > 0 && <span className="myBookingExtra"><b>Seats:</b> {b.seatNumbers.join(", ")}</span>}
+                  {b.cabinLevel && <span className="myBookingExtra"><b>Cabin:</b> {b.cabinLevel === "lower" ? "Lower" : "Upper"}</span>}
                   {b.pickupLocation && <span className="myBookingExtra"><b>Pickup:</b> {b.pickupLocation}</span>}
                   {b.pickupLocation && <a className="pickupMapAction" href={pickupMapUrl(b.trip, b.pickupLocation)} target="_blank" rel="noreferrer">Open pickup map <ArrowRight /></a>}
                   {b.pickupAddress && <span className="myBookingExtra"><b>Door-to-door address:</b> {b.pickupAddress}</span>}

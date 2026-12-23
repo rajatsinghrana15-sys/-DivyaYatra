@@ -725,6 +725,7 @@ export default function App() {
           tripId: bookingTrip._id,
           travelers: Number(f.travelers),
           priceOption: f.priceOption || undefined,
+          cabinLevel: f.cabinLevel || undefined,
           travelDate: f.travelDate,
           contactName: f.contactName,
           contactPhone: f.contactPhone,
@@ -794,7 +795,8 @@ export default function App() {
           .split("\n")
           .map((x) => x.trim())
           .filter(Boolean);
-    const priceOptions = [f.get("priceOption1"), f.get("priceOption2")].map((line) => String(line || "").trim()).filter(Boolean).map((line) => {
+    const priceOptionsEnabled = f.get("multiplePricesEnabled") === "on";
+    const priceOptions = (priceOptionsEnabled ? [f.get("priceOption1"), f.get("priceOption2")] : []).map((line) => String(line || "").trim()).filter(Boolean).map((line) => {
       const [label, amount] = line.split("|").map((part) => part.trim());
       return { label, amount: Number(amount) };
     }).filter((option) => option.label && Number.isFinite(option.amount) && option.amount >= 0);
@@ -808,6 +810,7 @@ export default function App() {
       durationDays: +f.get("days"),
       durationNights: +f.get("nights"),
       price: Number.isFinite(basePrice) ? basePrice : 0,
+      priceOptionsEnabled,
       priceOptions,
       compareAtPrice: +f.get("oldPrice") || 0,
       summary: f.get("summary"),
@@ -845,6 +848,13 @@ export default function App() {
       vehicleName: f.get("vehicleName"),
       vehicleDetails: f.get("vehicleDetails"),
       vehicleTotalSeats: +f.get("vehicleTotalSeats") || 20,
+      cabinAvailability: {
+        bookingEnabled: f.get("cabinBookingEnabled") === "on",
+        lowerTotal: Math.max(0, Number(f.get("lowerCabinTotal") || 0)),
+        lowerBooked: Math.max(0, Number(f.get("lowerCabinBooked") || 0)),
+        upperTotal: Math.max(0, Number(f.get("upperCabinTotal") || 0)),
+        upperBooked: Math.max(0, Number(f.get("upperCabinBooked") || 0)),
+      },
       maxGroupSize: +f.get("vehicleTotalSeats") || 20,
       seatsAvailable: tripForm?._id
         ? Math.max(

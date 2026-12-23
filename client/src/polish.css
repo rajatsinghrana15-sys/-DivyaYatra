@@ -4578,3 +4578,305 @@
   display: block;
   border-radius: 50%;
 }
+
+/* Shared form controls: consistent sizing, clear focus, and comfortable touch targets. */
+#root :is(.authCard, .modal, .adminPage, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm, .siteBrandSettings, .galleryAdminSettings, .tripRequestFormGrid) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid #d9e1e9;
+  border-radius: 11px;
+  background: #fff;
+  color: #17243a;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+#root :is(.authCard, .modal, .adminPage, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm, .siteBrandSettings, .galleryAdminSettings, .tripRequestFormGrid) textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+#root :is(.authCard, .modal, .adminPage, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm, .siteBrandSettings, .galleryAdminSettings, .tripRequestFormGrid) :is(input, select, textarea)::placeholder {
+  color: #8792a1;
+  opacity: 1;
+}
+#root :is(.authCard, .modal, .adminPage, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm, .siteBrandSettings, .galleryAdminSettings, .tripRequestFormGrid) :is(input, select, textarea):focus {
+  outline: none;
+  border-color: #526d9d;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(82, 109, 157, .14);
+}
+#root :is(.authCard, .modal, .adminPage, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm, .siteBrandSettings, .galleryAdminSettings, .tripRequestFormGrid) input[type="checkbox"],
+#root :is(.authCard, .modal, .adminPage, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm, .siteBrandSettings, .galleryAdminSettings, .tripRequestFormGrid) input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  min-height: 17px;
+  accent-color: #294c76;
+}
+#root :is(.authCard, .modal, .adminPage, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm, .siteBrandSettings, .galleryAdminSettings, .tripRequestFormGrid) label {
+  min-width: 0;
+  line-height: 1.4;
+}
+#root :is(.authCard, .modal, .frCard, .reviewSubmitCard, .tripRequestAdminCard, .tripRequestDashboardForm) button[type="submit"],
+#root .adminProfileForm button[type="submit"] {
+  min-height: 44px;
+  border-radius: 11px;
+  font-weight: 750;
+}
+#root .modal .priceOptionsToggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid #dce4ed;
+  border-radius: 11px;
+  background: #f7f9fc;
+  color: #263954;
+}
+#root .modal .priceOptionsToggle > input {
+  flex: 0 0 17px;
+  width: 17px;
+  min-height: 17px;
+  height: 17px;
+  margin: 0;
+}
+#root .modal .priceOptionsToggle > span,
+#root .modal .priceOptionsToggle b,
+#root .modal .priceOptionsToggle small {
+  display: block;
+}
+#root .modal .priceOptionsToggle b {
+  font-size: 12px;
+}
+#root .modal .priceOptionsToggle small {
+  margin-top: 2px;
+  color: #758198;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Compact departure cards on phones keep the important trip details in view. */
+@media (max-width: 560px) {
+  #root .upcomingGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .upcomingCard {
+    grid-template-columns: 104px minmax(0, 1fr);
+    border-radius: 13px;
+  }
+  #root .upcomingPhoto {
+    width: auto;
+    min-height: 205px;
+    height: 100%;
+    background: #edf1f3;
+  }
+  #root .upcomingPhoto img {
+    object-fit: cover;
+    object-position: center;
+  }
+  #root .upcomingPhoto > span {
+    left: 9px;
+    top: 8px;
+    max-width: calc(100% - 18px);
+    padding: 5px 7px;
+    overflow: hidden;
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #root .upcomingInfo {
+    min-width: 0;
+    gap: 6px;
+    padding: 11px;
+  }
+  #root .upcomingMeta {
+    gap: 7px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  #root .upcomingTitle {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.22;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  #root .upcomingSummary span {
+    -webkit-line-clamp: 2;
+  }
+  #root .upcomingSeats {
+    margin: 0;
+    padding: 5px 8px;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  #root .upcomingCabinAvailability {
+    gap: 4px;
+    margin: 0;
+  }
+  #root .upcomingCabinAvailability span {
+    padding: 4px 7px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  #root .upcomingPriceOptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 1px;
+    padding-top: 0;
+  }
+  #root .upcomingPriceOptions > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  #root .upcomingPriceOptions > div > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #root .upcomingPriceOptions > div > b {
+    font-size: 13px;
+  }
+  #root .upcomingPriceOptions small {
+    font-size: 9px;
+  }
+  #root .upcomingPrice {
+    margin-top: 0;
+    font-size: 15px;
+  }
+  #root .upcomingInfo .btn {
+    width: auto;
+    min-height: 36px;
+    align-self: flex-start;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  #root .upcomingInfo .btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  #root .modal form {
+    gap: 11px;
+  }
+}
+
+/* Final site-wide layout pass: consistent surfaces, typography and narrow-screen fit. */
+:root {
+  --site-radius-sm: 10px;
+  --site-radius-md: 16px;
+  --site-radius-lg: 22px;
+  --site-border: #dfe5ed;
+  --site-shadow: 0 10px 28px rgba(25, 39, 67, .075);
+}
+#root :is(.tripCard, .upcomingCard, .destinationCard, .familyPackageCard, .myBooking, .adminTripCard, .manifestCard, .helpTopics article, .reviewCard, .tripRequestCard, .myTripRequest, .bookingBox, .vehicleInfoPanel, .pickupPlanCard, .familyRequestPanel, .adminPanel, .reviewSubmitCard, .tripRequestAdminCard) {
+  min-width: 0;
+  border-color: var(--site-border);
+  border-radius: var(--site-radius-md);
+}
+#root :is(.tripCard, .upcomingCard, .destinationCard, .familyPackageCard, .myBooking, .adminTripCard, .manifestCard, .bookingBox, .vehicleInfoPanel, .pickupPlanCard, .familyRequestPanel, .adminPanel, .reviewSubmitCard, .tripRequestAdminCard) {
+  box-shadow: var(--site-shadow);
+}
+#root :is(.sectionIntro h2, .upcomingHeading h2, .catalogueHeading h2, .dashHeading h1, .adminSectionHead h2, .detailMain > h2) {
+  color: #17253c;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+#root :is(.sectionIntro p, .upcomingHeading p, .catalogueHeading p, .adminSectionHead p) {
+  max-width: 68ch;
+  color: #647187;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+#root .btn {
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease;
+}
+#root .btn:focus-visible,
+#root :is(button, a, summary):focus-visible {
+  outline: 3px solid rgba(62, 93, 145, .38);
+  outline-offset: 3px;
+}
+#root .btn:disabled,
+#root button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+  transform: none;
+}
+#root :is(.upcomingGrid, .destinationGrid, .familyPackagesGrid, .adminTripGrid, .helpTopics, .helpBookingGrid, .memoryGrid, .reviewGrid, .detailLayout, .adminDashboardWorkspace) > * {
+  min-width: 0;
+}
+#root :is(.tripCopy, .vehicleExtraDetails, .pickupPlanCard, .myBookingInfo, .myTripRequest, .adminTripCard, .adminPanel) {
+  overflow-wrap: anywhere;
+}
+#root .adminTableWrap,
+#root .tableWrap {
+  max-width: 100%;
+  border-radius: var(--site-radius-md);
+  scrollbar-width: thin;
+  scrollbar-color: #b7c2d2 transparent;
+}
+
+@media (max-width: 760px) {
+  #root :is(.detailLayout, .includeGrid, .helpTopics, .helpBookingGrid, .adminDashboardWorkspace) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root :is(.familyPackagesGrid, .adminTripGrid, .memoryGrid, .reviewGrid, .destinationGrid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root :is(.section, .upcomingSection, .destinationShowcase, .catalogueSection, .dashboardPage, .adminPage, .detailPage, .familyBookingPage, .helpPage) {
+    min-width: 0;
+    padding-inline: clamp(12px, 4vw, 20px);
+  }
+  #root :is(.sectionIntro, .upcomingHeading, .catalogueHeading, .dashHeading) {
+    min-width: 0;
+  }
+  #root :is(.sectionIntro h2, .upcomingHeading h2, .catalogueHeading h2, .dashHeading h1) {
+    font-size: clamp(23px, 6.5vw, 32px);
+    letter-spacing: -.7px;
+  }
+  #root :is(.reviewFormGrid, .tripRequestFormGrid, .tripRequestDashboardGrid, .tripRequestAdminControls, .adminProfileForm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root :is(.reviewTextField, .tripRequestNotes, .tripRequestDashboardNotes, .tripRequestAdminNote, .adminProfileActions) {
+    grid-column: auto;
+  }
+  #root :is(.tripRequestSubmitRow, .tripRequestDashboardActions, .adminProfileActions) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  #root :is(.tripRequestSubmitRow, .tripRequestDashboardActions, .adminProfileActions) .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  #root .footerMain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .modalShade .modal {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  #root :is(.section, .upcomingSection, .destinationShowcase, .catalogueSection, .dashboardPage, .adminPage, .detailPage, .familyBookingPage, .helpPage) {
+    padding-inline: 12px;
+  }
+  #root :is(.tripCard, .upcomingCard, .destinationCard, .familyPackageCard, .myBooking, .adminTripCard, .manifestCard) {
+    border-radius: 13px;
+  }
+  #root .mobileAppBar {
+    padding-inline: 4px;
+  }
+  #root .modalShade .modal {
+    padding-inline: 14px;
+  }
+}

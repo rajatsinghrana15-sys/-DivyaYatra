@@ -98,6 +98,7 @@ const tripSchema = new mongoose.Schema(
     durationDays: { type: Number, min: 1, required: true },
     durationNights: { type: Number, min: 0, required: true },
     price: { type: Number, min: 0, required: true },
+    priceOptionsEnabled: { type: Boolean, default: false },
     priceOptions: [{ label: { type: String, trim: true, maxlength: 80 }, amount: { type: Number, min: 0 } }],
     compareAtPrice: { type: Number, default: 0 },
     images: [String],
@@ -141,6 +142,13 @@ const tripSchema = new mongoose.Schema(
     vehicleName: String,
     vehicleDetails: String,
     vehicleTotalSeats: { type: Number, min: 1, default: 20 },
+    cabinAvailability: {
+      bookingEnabled: { type: Boolean, default: false },
+      lowerTotal: { type: Number, min: 0, default: 0 },
+      lowerBooked: { type: Number, min: 0, default: 0 },
+      upperTotal: { type: Number, min: 0, default: 0 },
+      upperBooked: { type: Number, min: 0, default: 0 },
+    },
     maxGroupSize: { type: Number, default: 20 },
     seatsAvailable: { type: Number, default: 20 },
     reservationVersion: { type: Number, default: 0 },
@@ -161,6 +169,7 @@ const bookingSchema = new mongoose.Schema(
       children: { type: Number, default: 0 },
     },
     seatNumbers: [String],
+    cabinLevel: { type: String, enum: ["lower", "upper"] },
     pickupLocation: String,
     pickupAddress: String,
     whatsappOptIn: { type: Boolean, default: false },
@@ -414,6 +423,22 @@ async function applyCancellation(booking, session) {
   return amounts;
 }
 function validateTripPickup(data) {
+  if (data.cabinAvailability) {
+    const cabinTotals = Number(data.cabinAvailability.lowerTotal || 0) + Number(data.cabinAvailability.upperTotal || 0);
+    if (data.cabinAvailability.bookingEnabled && cabinTotals > 30)
+      throw Object.assign(new Error("A trip can contain at most 30 two-person cabins."), { status: 400 });
+    for (const level of ["lower", "upper"]) {
+      const total = Number(data.cabinAvailability[`${level}Total`] || 0);
+      const booked = Number(data.cabinAvailability[`${level}Booked`] || 0);
+      if (!Number.isInteger(total) || !Number.isInteger(booked) || total < 0 || booked < 0 || booked > total)
+        throw Object.assign(
+          new Error(`${level === "lower" ? "Lower" : "Upper"} booked cabins must be between zero and the total cabins.`),
+          { status: 400 },
+        );
+      data.cabinAvailability[`${level}Total`] = total;
+      data.cabinAvailability[`${level}Booked`] = booked;
+    }
+  }
   const type = data.tripType || "general";
   if (type === "pilgrimage") data.pickupType = "city_points";
   if (type === "family_vacation") data.pickupType = "door_to_door";
@@ -474,6 +499,13 @@ const dayRange = (date) => {
   end.setDate(end.getDate() + 1);
   return { start, end };
 };
+const tripCapacity = (trip) => {
+  const cabin = trip.cabinAvailability;
+  const totalCabins = Number(cabin?.lowerTotal || 0) + Number(cabin?.upperTotal || 0);
+  return cabin?.bookingEnabled && totalCabins > 0
+    ? totalCabins * 2
+    : trip.vehicleTotalSeats || trip.maxGroupSize || 20;
+};
 async function seatsLeftForDate(trip, date) {
   const { start, end } = dayRange(date),
     active = await Booking.find({
@@ -481,12 +513,51 @@ async function seatsLeftForDate(trip, date) {
       travelDate: { $gte: start, $lt: end },
       status: { $in: ["pending_payment", "pending", "confirmed"] },
     }).select("travelers");
-  const capacity = trip.vehicleTotalSeats || trip.maxGroupSize || 20;
+  const capacity = tripCapacity(trip);
+  const offlineCabins = trip.cabinAvailability?.bookingEnabled
+    ? (Number(trip.cabinAvailability.lowerBooked || 0) + Number(trip.cabinAvailability.upperBooked || 0)) * 2
+    : 0;
   return Math.max(
     0,
     capacity -
+      offlineCabins -
       active.reduce((sum, booking) => sum + Number(booking.travelers || 0), 0),
   );
+}
+async function cabinAvailabilityForDate(trip, date, session) {
+  const base = trip.cabinAvailability?.toObject
+    ? trip.cabinAvailability.toObject()
+    : trip.cabinAvailability || {};
+  const result = {
+    bookingEnabled: Boolean(base.bookingEnabled),
+    lowerTotal: Number(base.lowerTotal || 0),
+    lowerBooked: Number(base.lowerBooked || 0),
+    upperTotal: Number(base.upperTotal || 0),
+    upperBooked: Number(base.upperBooked || 0),
+  };
+  if (!result.bookingEnabled || !date) return result;
+  const { start, end } = dayRange(date);
+  let query = Booking.find({
+    trip: trip._id,
+    travelDate: { $gte: start, $lt: end },
+    status: { $in: ["pending_payment", "pending", "confirmed"] },
+    cabinLevel: { $in: ["lower", "upper"] },
+  }).select("cabinLevel travelers");
+  if (session) query = query.session(session);
+  const bookings = await query;
+  const lowerOnline = bookings.reduce(
+    (sum, booking) => sum + (booking.cabinLevel === "lower" ? Number(booking.travelers || 0) : 0),
+    0,
+  );
+  const upperOnline = bookings.reduce(
+    (sum, booking) => sum + (booking.cabinLevel === "upper" ? Number(booking.travelers || 0) : 0),
+    0,
+  );
+  result.lowerSeatsAvailable = Math.max(0, (result.lowerTotal - result.lowerBooked) * 2 - lowerOnline);
+  result.upperSeatsAvailable = Math.max(0, (result.upperTotal - result.upperBooked) * 2 - upperOnline);
+  result.lowerAvailable = Math.ceil(result.lowerSeatsAvailable / 2);
+  result.upperAvailable = Math.ceil(result.upperSeatsAvailable / 2);
+  return result;
 }
 async function addNextDepartureAvailability(trip) {
   const data = trip.toObject();
@@ -515,6 +586,8 @@ async function addNextDepartureAvailability(trip) {
     fallbackDeparture = existing?.travelDate || null;
   }
   data.departureAvailability = availability;
+  const cabinDate = nextAvailable?.date || future[0] || fallbackDeparture;
+  data.cabinAvailability = await cabinAvailabilityForDate(trip, cabinDate);
   data.nextAvailableDeparture =
     nextAvailable?.date || future[0] || fallbackDeparture;
   data.seatsAvailable =
@@ -523,7 +596,13 @@ async function addNextDepartureAvailability(trip) {
       ? 0
       : fallbackDeparture
         ? await seatsLeftForDate(trip, fallbackDeparture)
-        : trip.vehicleTotalSeats || trip.maxGroupSize || 20);
+        : Math.max(
+            0,
+            tripCapacity(trip) -
+              (trip.cabinAvailability?.bookingEnabled
+                ? (Number(trip.cabinAvailability.lowerBooked || 0) + Number(trip.cabinAvailability.upperBooked || 0)) * 2
+                : 0),
+          ));
   return data;
 }
 async function sendWhatsAppUpdate({ phone, name, trip, status, departure }) {
@@ -1717,11 +1796,14 @@ app.get("/api/trips/:id/seats", async (req, res) => {
       status: { $in: ["pending_payment", "pending", "confirmed"] },
     }).select("seatNumbers travelers");
     const occupied = active.flatMap((b) => b.seatNumbers || []);
+    const offlineCabins = trip.cabinAvailability?.bookingEnabled
+      ? (Number(trip.cabinAvailability.lowerBooked || 0) + Number(trip.cabinAvailability.upperBooked || 0)) * 2
+      : 0;
     let legacy = active.reduce(
       (sum, b) => sum + (!b.seatNumbers?.length ? b.travelers : 0),
       0,
-    );
-    const capacity = trip.vehicleTotalSeats || trip.maxGroupSize || 20;
+    ) + offlineCabins;
+    const capacity = tripCapacity(trip);
     for (const seat of seatLabels(capacity)) {
       if (legacy <= 0) break;
       if (!occupied.includes(seat)) {
@@ -1734,9 +1816,10 @@ app.get("/api/trips/:id/seats", async (req, res) => {
       occupied,
       available: Math.max(
         0,
-        capacity - active.reduce((sum, b) => sum + Number(b.travelers || 0), 0),
+        capacity - offlineCabins - active.reduce((sum, b) => sum + Number(b.travelers || 0), 0),
       ),
       totalSeats: capacity,
+      cabinAvailability: await cabinAvailabilityForDate(trip, date),
     });
   } catch (e) {
     sendError(res, e);
@@ -1912,14 +1995,32 @@ app.post("/api/bookings", auth, async (req, res) => {
         travelDate: { $gte: start, $lt: end },
         status: { $in: ["pending_payment", "pending", "confirmed"] },
       })
-        .select("seatNumbers travelers")
+        .select("seatNumbers travelers cabinLevel")
         .session(session);
+      const cabinLevel = String(req.body.cabinLevel || "");
+      if (t.cabinAvailability?.bookingEnabled) {
+        if (!["lower", "upper"].includes(cabinLevel))
+          throw Object.assign(new Error("Choose an upper or lower cabin."), { status: 400 });
+        const total = Number(t.cabinAvailability[`${cabinLevel}Total`] || 0);
+        const manualBooked = Number(t.cabinAvailability[`${cabinLevel}Booked`] || 0);
+        const alreadyBooked = existing.reduce(
+          (sum, booking) => sum + (booking.cabinLevel === cabinLevel ? Number(booking.travelers || 0) : 0),
+          0,
+        );
+        if ((total - manualBooked) * 2 - alreadyBooked < n)
+          throw Object.assign(new Error(`Not enough spaces remain in the ${cabinLevel} cabin level for this booking.`), { status: 409 });
+      } else if (cabinLevel) {
+        throw Object.assign(new Error("Cabin selection is not available for this trip."), { status: 400 });
+      }
       const occupied = existing.flatMap((b) => b.seatNumbers || []);
+      const offlineCabins = t.cabinAvailability?.bookingEnabled
+        ? (Number(t.cabinAvailability.lowerBooked || 0) + Number(t.cabinAvailability.upperBooked || 0)) * 2
+        : 0;
       let legacy = existing.reduce(
         (sum, b) => sum + (!b.seatNumbers?.length ? b.travelers : 0),
         0,
-      );
-      const capacity = t.vehicleTotalSeats || t.maxGroupSize || 20;
+      ) + offlineCabins;
+      const capacity = tripCapacity(t);
       for (const seat of seatLabels(capacity)) {
         if (legacy <= 0) break;
         if (!occupied.includes(seat)) {
@@ -1930,7 +2031,7 @@ app.post("/api/bookings", auth, async (req, res) => {
       const bookedCount = existing.reduce(
         (sum, b) => sum + Number(b.travelers || 0),
         0,
-      );
+      ) + offlineCabins;
       if (bookedCount + n > capacity)
         throw Object.assign(
           new Error("Not enough seats remain for this departure."),
@@ -1954,6 +2055,7 @@ app.post("/api/bookings", auth, async (req, res) => {
             travelers: n,
             travelerCounts,
             seatNumbers: chosen,
+            cabinLevel: cabinLevel || undefined,
             pickupLocation: pickupLocation || undefined,
             pickupAddress: pickupAddress || undefined,
             whatsappOptIn: req.body.whatsappOptIn === true,

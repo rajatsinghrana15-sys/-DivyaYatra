@@ -33,6 +33,8 @@ export default function TripDetailsPage() {
   const View = () => {
     const t = chosen;
     if (!t) return <HomePage />;
+    const cabinInventory = t.cabinAvailability || {};
+    const cabinMode = Boolean(cabinInventory.bookingEnabled && (cabinInventory.lowerTotal > 0 || cabinInventory.upperTotal > 0));
     const days = t.itinerary?.length
       ? t.itinerary
       : [
@@ -91,17 +93,17 @@ export default function TripDetailsPage() {
                   <MapPin />
                   {t.origin || settings.origin}
                 </span>
-                <span>
+                {!cabinMode && <span>
                   <Users />
                   Group up to {t.vehicleTotalSeats || t.maxGroupSize}
-                </span>
-                <span>
+                </span>}
+                {!cabinMode && <span>
                   <Check />
                   {Number(t.seatsAvailable) <= 0 ? "Seats full" : `${t.seatsAvailable} seats left`}
-                </span>
+                </span>}
                 {t.tripType !== "general" && <span className="tripTypeBadge">{tripTypeLabel(t.tripType)}</span>}
               </div>
-              <div className="vehicleInfoPanel"><div className="kicker">YOUR RIDE <i /></div><h2>{({ bus: "Bus", car: "Car", traveller_van: "Traveller van", tempo_traveller: "Tempo traveller", train: "Train", other: "Vehicle" })[t.vehicleType] || "Vehicle details"}{t.vehicleName ? ` · ${t.vehicleName}` : ""}</h2><p>{t.vehicleTotalSeats || t.maxGroupSize || 20} total seats · {Math.max(0, t.seatsAvailable || 0)} available · {Math.max(0, (t.vehicleTotalSeats || t.maxGroupSize || 20) - (t.seatsAvailable || 0))} booked</p>{t.vehicleDetails && <div className="vehicleExtraDetails">{t.vehicleDetails}</div>}</div>
+              <div className="vehicleInfoPanel"><div className="kicker">YOUR RIDE <i /></div><h2>{({ bus: "Bus", car: "Car", traveller_van: "Traveller van", tempo_traveller: "Tempo traveller", train: "Train", other: "Vehicle" })[t.vehicleType] || "Vehicle details"}{t.vehicleName ? ` · ${t.vehicleName}` : ""}</h2>{cabinMode ? <><p>{cabinInventory.lowerTotal > 0 && `${cabinInventory.lowerTotal} lower cabins`}{cabinInventory.lowerTotal > 0 && cabinInventory.upperTotal > 0 ? " · " : ""}{cabinInventory.upperTotal > 0 && `${cabinInventory.upperTotal} upper cabins`}</p><small>Each cabin accommodates 2 people.</small></> : <p>{t.vehicleTotalSeats || t.maxGroupSize || 20} total seats · {Math.max(0, t.seatsAvailable || 0)} available · {Math.max(0, (t.vehicleTotalSeats || t.maxGroupSize || 20) - (t.seatsAvailable || 0))} booked</p>}{t.vehicleDetails && <div className="vehicleExtraDetails">{t.vehicleDetails}</div>}</div>
               <div className="pickupPlanCard"><div className="kicker">PICKUP PLAN <i /></div><h2>{pickupLabel(t.pickupType)}</h2>{t.pickupType === "city_points" ? <><p>For this pilgrimage, pickup is available at these points in {t.pickupCity || t.origin || settings.origin}:</p><ul className="pickupMapList">{(t.pickupPoints || []).map((point) => <li key={point}><span>{point}</span><a href={pickupMapUrl(t, point)} target="_blank" rel="noreferrer">Open in Google Maps <MapPin /></a></li>)}</ul></> : t.pickupType === "door_to_door" ? <><p>{t.tripType === "family_vacation" ? "Door-to-door pickup is available for this family holiday package." : "Door-to-door pickup is available for this package."}</p>{t.pickupDetails && <div className="vehicleExtraDetails">{t.pickupDetails}</div>}<small>Enter your complete pickup address while booking.</small></> : <p>Contact the trip team to confirm the pickup arrangement.</p>}</div>
               <h2>Trip overview</h2>
               <TripCopy text={t.description || t.summary} />
@@ -158,23 +160,35 @@ export default function TripDetailsPage() {
               {t.compareAtPrice > t.price && (
                 <del>{cash(t.compareAtPrice)}</del>
               )}
-              {(t.priceOptions || []).length > 0 && <div className="tripPriceOptions">{t.priceOptions.map((option) => <div key={option.label}><span>{option.label}</span><b>{cash(option.amount)} <small>/ person</small></b></div>)}</div>}
+              {(t.priceOptions || []).length > 0 && <div className="tripPriceOptions" aria-label="Available per person prices">{t.priceOptions.map((option) => <div key={option.label}><span>{option.label}</span><b>{cash(option.amount)} <small>/ person</small></b></div>)}</div>}
               <hr />
-              <span>
-                <CalendarDays />
-                Departure dates
-              </span>
-              <p>
+              <div className="bookingFact">
+                <span>
+                  <CalendarDays />
+                  Departure dates
+                </span>
+                <p>
                 {t.departureDates?.length
                   ? t.departureDates.map(dateFmt).join(" · ")
                   : "Choose your preferred date"}
-              </p>
-              <span>
-                <Users />
-                Available spots
-              </span>
-              <p>{t.seatsAvailable} of {t.vehicleTotalSeats || t.maxGroupSize || 20} seats remaining</p>
-              <small className="cancellationPolicyLine">Cancellation charge: {Number(t.cancellationFeePercent || 0)}% of the trip amount.</small>
+                </p>
+              </div>
+              {!cabinMode && <div className="bookingFact">
+                <span>
+                  <Users />
+                  Available spots
+                </span>
+                <p>{t.seatsAvailable} of {t.vehicleTotalSeats || t.maxGroupSize || 20} seats remaining</p>
+              </div>}
+              {t.cabinAvailability?.bookingEnabled && (t.cabinAvailability?.lowerTotal > 0 || t.cabinAvailability?.upperTotal > 0) && (
+                <div className="cabinAvailabilityPanel">
+                  <b>Cabin availability</b>
+                  <div>
+                    {t.cabinAvailability.lowerTotal > 0 && <span>Lower cabins: <strong>{t.cabinAvailability.lowerTotal} total</strong> · {t.cabinAvailability.lowerAvailable ?? Math.max(0, t.cabinAvailability.lowerTotal - t.cabinAvailability.lowerBooked)} left · {t.cabinAvailability.lowerSeatsAvailable ?? Math.max(0, t.cabinAvailability.lowerTotal - t.cabinAvailability.lowerBooked) * 2} people</span>}
+                    {t.cabinAvailability.upperTotal > 0 && <span>Upper cabins: <strong>{t.cabinAvailability.upperTotal} total</strong> · {t.cabinAvailability.upperAvailable ?? Math.max(0, t.cabinAvailability.upperTotal - t.cabinAvailability.upperBooked)} left · {t.cabinAvailability.upperSeatsAvailable ?? Math.max(0, t.cabinAvailability.upperTotal - t.cabinAvailability.upperBooked) * 2} people</span>}
+                  </div>
+                </div>
+              )}
               {Number(t.seatsAvailable) > 0 ? <button className="btn btn-dark full" onClick={() => startBooking(t)}>Book this trip <ArrowRight /></button> : <div className="fullSeatNotice">Seats full</div>}
               <small className="secureNote">
                 <ShieldCheck />

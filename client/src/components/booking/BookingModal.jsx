@@ -16,6 +16,8 @@ export default function BookingModal() {
   const firstDate = dates.length ? new Date(dates[0]).toISOString().slice(0, 10) : fallbackDate;
   const [travelDate, setTravelDate] = useState(bookingDate && dates.some((date) => new Date(date).toISOString().slice(0, 10) === bookingDate) ? bookingDate : firstDate);
   const [priceOption, setPriceOption] = useState(bookingTrip?.priceOptions?.[0]?.label || "");
+  const [cabinLevel, setCabinLevel] = useState(bookingTrip?.cabinAvailability?.lowerTotal > bookingTrip?.cabinAvailability?.lowerBooked ? "lower" : "upper");
+  const [cabinAvailability, setCabinAvailability] = useState(bookingTrip?.cabinAvailability || {});
   const [travelerCounts, setTravelerCounts] = useState({ men: 0, women: 0, children: 0 });
   const travellers = travelerCounts.men + travelerCounts.women + travelerCounts.children;
   const [selectedSeats, setSelectedSeats] = useState([]);
@@ -24,11 +26,20 @@ export default function BookingModal() {
   const [remaining, setRemaining] = useState(bookingTrip?.seatsAvailable || 0);
   const [loadingSeats, setLoadingSeats] = useState(false);
   const [seatError, setSeatError] = useState("");
-  const capacity = Math.max(1, Math.min(60, Number(bookingTrip?.vehicleTotalSeats || bookingTrip?.maxGroupSize || 20)));
+  const cabinBookingEnabled = Boolean(bookingTrip?.cabinAvailability?.bookingEnabled && (bookingTrip?.cabinAvailability?.lowerTotal > 0 || bookingTrip?.cabinAvailability?.upperTotal > 0));
+  const cabinRemaining = cabinLevel === "lower"
+    ? Number(cabinAvailability.lowerSeatsAvailable ?? Math.max(0, (cabinAvailability.lowerTotal || 0) - (cabinAvailability.lowerBooked || 0)) * 2)
+    : Number(cabinAvailability.upperSeatsAvailable ?? Math.max(0, (cabinAvailability.upperTotal || 0) - (cabinAvailability.upperBooked || 0)) * 2);
+  const cabinPriceOption = bookingTrip?.priceOptions?.find((option) => option.label.toLowerCase().includes(cabinLevel));
+  const bookingUnitPrice = cabinBookingEnabled && cabinPriceOption
+    ? cabinPriceOption.amount
+    : bookingTrip?.priceOptions?.find((option) => option.label === priceOption)?.amount ?? bookingTrip?.price ?? 0;
+  const cabinSeatCapacity = (Number(bookingTrip?.cabinAvailability?.lowerTotal || 0) + Number(bookingTrip?.cabinAvailability?.upperTotal || 0)) * 2;
+  const capacity = Math.max(1, Math.min(60, cabinBookingEnabled && cabinSeatCapacity > 0 ? cabinSeatCapacity : Number(bookingTrip?.vehicleTotalSeats || bookingTrip?.maxGroupSize || 20)));
   const seats = useMemo(() => makeSeatLabels(capacity), [capacity]);
   const setPassengerCount = (kind, value) => {
     const otherCount = Object.entries(travelerCounts).reduce((sum, [key, count]) => sum + (key === kind ? 0 : count), 0);
-    const maximum = Math.max(0, Math.min(20, capacity, remaining) - otherCount);
+    const maximum = Math.max(0, Math.min(20, capacity, remaining, cabinBookingEnabled ? cabinRemaining : Infinity) - otherCount);
     setTravelerCounts((current) => ({ ...current, [kind]: Math.max(0, Math.min(maximum, Number(value) || 0)) }));
   };
 
@@ -37,6 +48,8 @@ export default function BookingModal() {
     setSelectedSeats([]);
     setSelectedPickup("");
     setPriceOption(bookingTrip?.priceOptions?.[0]?.label || "");
+    setCabinLevel(bookingTrip?.cabinAvailability?.lowerTotal > bookingTrip?.cabinAvailability?.lowerBooked ? "lower" : "upper");
+    setCabinAvailability(bookingTrip?.cabinAvailability || {});
     setTravelerCounts({ men: 0, women: 0, children: 0 });
   }, [firstDate, bookingTrip?._id, bookingDate]);
 
@@ -51,6 +64,16 @@ export default function BookingModal() {
         if (!current) return;
         setOccupied(result.occupied || []);
         setRemaining(Number(result.available ?? bookingTrip.seatsAvailable ?? 0));
+        if (result.cabinAvailability) {
+          setCabinAvailability(result.cabinAvailability);
+          setCabinLevel((current) => {
+            const currentLeft = current === "lower" ? result.cabinAvailability.lowerSeatsAvailable : result.cabinAvailability.upperSeatsAvailable;
+            if (currentLeft > 0) return current;
+            if (result.cabinAvailability.lowerSeatsAvailable > 0) return "lower";
+            if (result.cabinAvailability.upperSeatsAvailable > 0) return "upper";
+            return current;
+          });
+        }
       })
       .catch((error) => { if (current) setSeatError(error.message || "Seats could not be loaded."); })
       .finally(() => { if (current) setLoadingSeats(false); });
@@ -80,7 +103,7 @@ export default function BookingModal() {
   };
 
   if (!bookingTrip) return null;
-  const canBook = travellers > 0 && selectedSeats.length === travellers && !loadingSeats && !seatError && remaining >= travellers;
+  const canBook = travellers > 0 && selectedSeats.length === travellers && !loadingSeats && !seatError && remaining >= travellers && (!cabinBookingEnabled || (cabinLevel && cabinRemaining >= travellers));
 
   return (
     <div className="modalShade" onMouseDown={(event) => event.target === event.currentTarget && setBookingTrip(null)}>
@@ -88,9 +111,17 @@ export default function BookingModal() {
         <button className="modalClose" onClick={() => setBookingTrip(null)} aria-label="Close booking"><X /></button>
         <div className="kicker">ONE STEP CLOSER</div>
         <h2>Choose your <em>seats.</em></h2>
-        <p>{bookingTrip.title} · {cash(bookingTrip.priceOptions?.find((option) => option.label === priceOption)?.amount ?? bookingTrip.price)} per traveller</p>
+        <p>{bookingTrip.title} · {cash(bookingUnitPrice)} per traveller</p>
         <form onSubmit={book}>
-          {(bookingTrip.priceOptions || []).length > 0 && <label>Price option<select name="priceOption" required value={priceOption} onChange={(event) => setPriceOption(event.target.value)}>{bookingTrip.priceOptions.map((option) => <option key={option.label} value={option.label}>{option.label} · {cash(option.amount)} per person</option>)}</select></label>}
+          {cabinBookingEnabled && <label>Choose cabin level
+            <select name="cabinLevel" required value={cabinLevel} onChange={(event) => setCabinLevel(event.target.value)}>
+              {cabinAvailability.lowerTotal > 0 && <option value="lower" disabled={Number(cabinAvailability.lowerSeatsAvailable ?? Math.max(0, cabinAvailability.lowerTotal - cabinAvailability.lowerBooked) * 2) < 1}>Lower cabins: {cabinAvailability.lowerTotal} total · {cabinAvailability.lowerAvailable ?? cabinAvailability.lowerTotal - cabinAvailability.lowerBooked} left · {cabinAvailability.lowerSeatsAvailable ?? Math.max(0, cabinAvailability.lowerTotal - cabinAvailability.lowerBooked) * 2} people</option>}
+              {cabinAvailability.upperTotal > 0 && <option value="upper" disabled={Number(cabinAvailability.upperSeatsAvailable ?? Math.max(0, cabinAvailability.upperTotal - cabinAvailability.upperBooked) * 2) < 1}>Upper cabins: {cabinAvailability.upperTotal} total · {cabinAvailability.upperAvailable ?? cabinAvailability.upperTotal - cabinAvailability.upperBooked} left · {cabinAvailability.upperSeatsAvailable ?? Math.max(0, cabinAvailability.upperTotal - cabinAvailability.upperBooked) * 2} people</option>}
+            </select>
+            {cabinRemaining < 1 && <small className="seatHint">No cabins remain at this level. Choose another level to continue.</small>}
+          </label>}
+          {(bookingTrip.priceOptions || []).length > 0 && (!cabinBookingEnabled || !cabinPriceOption) && <label>Price option<select name="priceOption" required value={priceOption} onChange={(event) => setPriceOption(event.target.value)}>{bookingTrip.priceOptions.map((option) => <option key={option.label} value={option.label}>{option.label} · {cash(option.amount)} per person</option>)}</select></label>}
+          {cabinBookingEnabled && cabinPriceOption && <input type="hidden" name="priceOption" value={cabinPriceOption.label} />}
           <div className="formGrid">
             <label>Departure date
               <select name="travelDate" required value={travelDate} onChange={(event) => setTravelDate(event.target.value)}>
@@ -130,8 +161,9 @@ export default function BookingModal() {
           <label className="whatsappConsent"><input name="whatsappOptIn" type="checkbox" /><span>Send booking and status updates to this number on WhatsApp.</span></label>
           <label>Note for the trip team<textarea name="notes" rows="3" /></label>
           <div className="selectedSeatSummary">Passengers <b>{travelerCounts.men} men · {travelerCounts.women} women · {travelerCounts.children} children</b></div>
+          {cabinBookingEnabled && <div className="selectedSeatSummary">Cabin level <b>{cabinLevel === "lower" ? "Lower" : "Upper"} · {cabinRemaining} spaces left · 2 people per cabin</b></div>}
           <div className="selectedSeatSummary">Seats <b>{selectedSeats.length ? selectedSeats.join(", ") : "Choose seats above"}</b></div>
-          <div className="modalTotal"><span>Total for {travellers} traveller{travellers === 1 ? "" : "s"}</span><b>{cash(bookingTrip.price * travellers)}</b></div>
+          <div className="modalTotal"><span>Total for {travellers} traveller{travellers === 1 ? "" : "s"}</span><b>{cash(bookingUnitPrice * travellers)}</b></div>
           <small className="cancellationPolicyLine">If you cancel after paying, the cancellation charge is {Number(bookingTrip.cancellationFeePercent || 0)}%; eligible refunds are reviewed by the admin.</small>
           <button disabled={busy || !canBook} className="btn btn-dark full">{busy ? "Preparing booking…" : paymentConfig.enabled ? "Pay securely & book" : "Request these seats"} <ArrowRight /></button>
           <small className="secureNote"><ShieldCheck /> {paymentConfig.enabled ? "Payment is verified by the server before your booking is confirmed." : "Online payment is not configured; the trip team will follow up about payment."}</small>

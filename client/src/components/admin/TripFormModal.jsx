@@ -11,6 +11,7 @@ export default function TripFormModal() {
   const [tripType, setTripType] = useState(t.tripType || "general");
   const [tripAudience, setTripAudience] = useState(t.tripAudience || (t.tripType === "family_vacation" || t.tripType === "family" ? "family" : "friends"));
   const [pickupType, setPickupType] = useState(t.pickupType || (t.tripType === "pilgrimage" ? "city_points" : t.tripType === "family_vacation" ? "door_to_door" : "none"));
+  const [multiplePricesEnabled, setMultiplePricesEnabled] = useState(Boolean(t.priceOptions?.length));
   const [uploads, setUploads] = useState(() => (t.images || []).filter((image) => image.startsWith("data:image/")).map((data, index) => ({ id: `saved-${index}`, name: `Uploaded image ${index + 1}`, data })));
   const [uploadError, setUploadError] = useState("");
   const [uploadBusy, setUploadBusy] = useState(false);
@@ -98,10 +99,14 @@ export default function TripFormModal() {
                   />
                 </div>
               </label>
-              {[0, 1].map((index) => <label key={`price-${index}`}>
-                Price per person {index === 1 && <small>(optional)</small>}
-                <input name={`priceOption${index + 1}`} type="text" defaultValue={t.priceOptions?.[index] ? `${t.priceOptions[index].label} | ${t.priceOptions[index].amount}` : index === 0 && !t.priceOptions?.length && t.price ? `Standard | ${t.price}` : ""} placeholder={index === 0 ? "Upper Sleeper | 15500" : "Lower Sleeper | 18000"} required={index === 0} />
-              </label>)}
+              <label className="priceOptionsToggle"><input type="checkbox" name="multiplePricesEnabled" checked={multiplePricesEnabled} onChange={(event) => setMultiplePricesEnabled(event.target.checked)} /><span><b>Show multiple price options</b><small>Turn this off to show one standard price.</small></span></label>
+              {multiplePricesEnabled ? [0, 1].map((index) => <label key={`price-${index}`}>
+                Per person price {index === 1 && <small>(optional)</small>}
+                <input name={`priceOption${index + 1}`} type="text" defaultValue={t.priceOptions?.[index] ? `${t.priceOptions[index].label} | ${t.priceOptions[index].amount}` : ""} placeholder={index === 0 ? "Upper Sleeper | 15500" : "Lower Sleeper | 18000"} required={index === 0} />
+              </label>) : <label>
+                Price per person
+                <input name="price" type="number" min="0" step="1" defaultValue={t.price || ""} placeholder="e.g. 15500" required />
+              </label>}
               <label>
                 Previous price
                 <input
@@ -162,10 +167,26 @@ export default function TripFormModal() {
               <label className="span2">Vehicle details for travellers
                 <textarea name="vehicleDetails" rows="2" placeholder="AC/non-AC, luggage, charging points, pickup notes…" defaultValue={t.vehicleDetails || ""} />
               </label>
-              <label>Total seats in vehicle
+              <label>Standard vehicle seats · cabin mode off
                 <input name="vehicleTotalSeats" type="number" min="1" max="60" required defaultValue={t.vehicleTotalSeats || t.maxGroupSize || 20} />
               </label>
-              <div className="vehicleSeatsNote"><b>{t._id ? `${t.seatsAvailable ?? 0} seats currently available` : "All seats start as available"}</b><small>Seat availability updates automatically when travellers book or cancel.</small></div>
+              <div className="vehicleSeatsNote"><b>Used when cabin selection is hidden</b><small>When cabin selection is on, capacity is calculated from the upper and lower cabin counts at 2 people per cabin.</small></div>
+              <div className="span2 cabinAdminFields">
+                <div className="cabinAdminHeading"><b>Cabin availability · optional</b><small>Enter each departure’s total and offline bookings. Website bookings reduce availability automatically. Turn on the option below to let travellers choose a cabin level.</small></div>
+                <label className="cabinBookingToggle"><input type="checkbox" name="cabinBookingEnabled" defaultChecked={Boolean(t.cabinAvailability?.bookingEnabled)} /> Let travellers choose upper or lower cabins</label>
+                <label>Lower cabins · total
+                  <input name="lowerCabinTotal" type="number" min="0" max="60" defaultValue={t.cabinAvailability?.lowerTotal || ""} placeholder="e.g. 12" />
+                </label>
+                <label>Lower cabins · booked offline
+                  <input name="lowerCabinBooked" type="number" min="0" max="60" defaultValue={t.cabinAvailability?.lowerBooked || ""} placeholder="e.g. 9" />
+                </label>
+                <label>Upper cabins · total
+                  <input name="upperCabinTotal" type="number" min="0" max="60" defaultValue={t.cabinAvailability?.upperTotal || ""} placeholder="e.g. 12" />
+                </label>
+                <label>Upper cabins · booked offline
+                  <input name="upperCabinBooked" type="number" min="0" max="60" defaultValue={t.cabinAvailability?.upperBooked || ""} placeholder="e.g. 4" />
+                </label>
+              </div>
               <label>
                 {tripType === "family_vacation" ? "Vacation / holiday departure dates · comma separated" : "Departure dates · comma separated"}
                 <input

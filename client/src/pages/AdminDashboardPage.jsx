@@ -901,6 +901,7 @@ export default function AdminDashboardPage() {
                               ? `Seats ${booking.seatNumbers.join(", ")}`
                               : "Seat not recorded"}
                           </small>
+                          {booking.cabinLevel && <small className="cellSub">{booking.cabinLevel === "lower" ? "Lower" : "Upper"} cabin</small>}
                           <small className="cellSub">
                             {booking.pickupLocation
                               ? `Pickup: ${booking.pickupLocation}`
