@@ -951,6 +951,8 @@ export default function AdminDashboardPage() {
                         </td>
                         <td>
                           <select
+                            className="bookingStatusSelect"
+                            aria-label={`Update booking status for ${booking.contactName || booking.user?.name || "traveller"}`}
                             value={booking.status}
                             onChange={(event) =>
                               status(booking._id, event.target.value)
@@ -958,15 +960,15 @@ export default function AdminDashboardPage() {
                           >
                             {[
                               ...(booking.status === "pending_payment"
-                                ? ["pending_payment"]
+                                ? [{ value: "pending_payment", label: "Awaiting payment", disabled: true }]
                                 : []),
-                              "pending",
-                              "confirmed",
-                              "cancelled",
-                              "completed",
+                              { value: "pending", label: "Pending confirmation" },
+                              { value: "confirmed", label: "Confirmed" },
+                              { value: "cancelled", label: "Cancelled" },
+                              { value: "completed", label: "Completed" },
                             ].map((item) => (
-                              <option key={item} value={item}>
-                                {item.replaceAll("_", " ")}
+                              <option key={item.value} value={item.value} disabled={item.disabled}>
+                                {item.label}
                               </option>
                             ))}
                           </select>

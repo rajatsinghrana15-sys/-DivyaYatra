@@ -601,6 +601,28 @@
   background: #fff;
   font-size: 14px;
 }
+#root .adminPage .adminTableWrap .bookingStatusSelect {
+  width: 100%;
+  min-width: 158px;
+  min-height: 50px;
+  padding: 0 35px 0 13px;
+  border: 1px solid #cbd5e3;
+  border-radius: 11px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23566b8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  color: #253650;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+#root .adminPage #bookings .adminTableWrap th:nth-child(8),
+#root .adminPage #bookings .adminTableWrap td:nth-child(8) {
+  width: 190px;
+  min-width: 190px;
+}
 .adminEmptyCell {
   text-align: center;
   color: var(--muted);
@@ -791,6 +813,16 @@
 }
 .actionList.left {
   left: 0;
+}
+.actionList.actionListPortal {
+  position: fixed;
+  z-index: 1500;
+  min-width: 210px;
+  max-width: calc(100vw - 16px);
+  max-height: min(360px, calc(100dvh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .actionItem {
   display: flex;
@@ -4657,6 +4689,27 @@
   font-size: 11px;
   font-weight: 500;
 }
+#root .theaterModal select {
+  appearance: none;
+  padding-right: 42px;
+  border-color: #d6deea;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23566b8b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+}
+#root .theaterModal .cabinSelectSummary {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #f2f5f9;
+  color: #52647f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
 
 /* Compact departure cards on phones keep the important trip details in view. */
 @media (max-width: 560px) {
@@ -4664,13 +4717,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
   #root .upcomingCard {
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     border-radius: 13px;
   }
   #root .upcomingPhoto {
-    width: auto;
-    min-height: 205px;
-    height: 100%;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 2.2 / 1;
     background: #edf1f3;
   }
   #root .upcomingPhoto img {

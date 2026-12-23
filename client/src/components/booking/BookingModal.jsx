@@ -30,6 +30,10 @@ export default function BookingModal() {
   const cabinRemaining = cabinLevel === "lower"
     ? Number(cabinAvailability.lowerSeatsAvailable ?? Math.max(0, (cabinAvailability.lowerTotal || 0) - (cabinAvailability.lowerBooked || 0)) * 2)
     : Number(cabinAvailability.upperSeatsAvailable ?? Math.max(0, (cabinAvailability.upperTotal || 0) - (cabinAvailability.upperBooked || 0)) * 2);
+  const cabinTotal = cabinLevel === "lower" ? Number(cabinAvailability.lowerTotal || 0) : Number(cabinAvailability.upperTotal || 0);
+  const cabinsLeft = cabinLevel === "lower"
+    ? Number(cabinAvailability.lowerAvailable ?? Math.max(0, cabinAvailability.lowerTotal - cabinAvailability.lowerBooked))
+    : Number(cabinAvailability.upperAvailable ?? Math.max(0, cabinAvailability.upperTotal - cabinAvailability.upperBooked));
   const cabinPriceOption = bookingTrip?.priceOptions?.find((option) => option.label.toLowerCase().includes(cabinLevel));
   const bookingUnitPrice = cabinBookingEnabled && cabinPriceOption
     ? cabinPriceOption.amount
@@ -115,10 +119,11 @@ export default function BookingModal() {
         <form onSubmit={book}>
           {cabinBookingEnabled && <label>Choose cabin level
             <select name="cabinLevel" required value={cabinLevel} onChange={(event) => setCabinLevel(event.target.value)}>
-              {cabinAvailability.lowerTotal > 0 && <option value="lower" disabled={Number(cabinAvailability.lowerSeatsAvailable ?? Math.max(0, cabinAvailability.lowerTotal - cabinAvailability.lowerBooked) * 2) < 1}>Lower cabins: {cabinAvailability.lowerTotal} total · {cabinAvailability.lowerAvailable ?? cabinAvailability.lowerTotal - cabinAvailability.lowerBooked} left · {cabinAvailability.lowerSeatsAvailable ?? Math.max(0, cabinAvailability.lowerTotal - cabinAvailability.lowerBooked) * 2} people</option>}
-              {cabinAvailability.upperTotal > 0 && <option value="upper" disabled={Number(cabinAvailability.upperSeatsAvailable ?? Math.max(0, cabinAvailability.upperTotal - cabinAvailability.upperBooked) * 2) < 1}>Upper cabins: {cabinAvailability.upperTotal} total · {cabinAvailability.upperAvailable ?? cabinAvailability.upperTotal - cabinAvailability.upperBooked} left · {cabinAvailability.upperSeatsAvailable ?? Math.max(0, cabinAvailability.upperTotal - cabinAvailability.upperBooked) * 2} people</option>}
+              {cabinAvailability.lowerTotal > 0 && <option value="lower" disabled={Number(cabinAvailability.lowerSeatsAvailable ?? Math.max(0, cabinAvailability.lowerTotal - cabinAvailability.lowerBooked) * 2) < 1}>Lower cabin · {cabinAvailability.lowerAvailable ?? cabinAvailability.lowerTotal - cabinAvailability.lowerBooked} left</option>}
+              {cabinAvailability.upperTotal > 0 && <option value="upper" disabled={Number(cabinAvailability.upperSeatsAvailable ?? Math.max(0, cabinAvailability.upperTotal - cabinAvailability.upperBooked) * 2) < 1}>Upper cabin · {cabinAvailability.upperAvailable ?? cabinAvailability.upperTotal - cabinAvailability.upperBooked} left</option>}
             </select>
-            {cabinRemaining < 1 && <small className="seatHint">No cabins remain at this level. Choose another level to continue.</small>}
+            <small className="cabinSelectSummary">{cabinTotal} cabins total · {cabinsLeft} left · room for {cabinRemaining} more {cabinRemaining === 1 ? "person" : "people"} (2 per cabin)</small>
+            {cabinRemaining < 1 && <small className="seatHint">No spaces remain at this level. Choose another level to continue.</small>}
           </label>}
           {(bookingTrip.priceOptions || []).length > 0 && (!cabinBookingEnabled || !cabinPriceOption) && <label>Price option<select name="priceOption" required value={priceOption} onChange={(event) => setPriceOption(event.target.value)}>{bookingTrip.priceOptions.map((option) => <option key={option.label} value={option.label}>{option.label} · {cash(option.amount)} per person</option>)}</select></label>}
           {cabinBookingEnabled && cabinPriceOption && <input type="hidden" name="priceOption" value={cabinPriceOption.label} />}
